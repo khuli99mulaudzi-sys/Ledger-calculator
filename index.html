@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ledger Calc — Accounting & Commerce Calculator</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0a120a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IBM Plex Sans', sans-serif;
+      padding: 2rem 1rem;
+    }
+
+    .page-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .page-title {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: #3a5a3a;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .calc-wrap {
+      width: 340px;
+      background: #111e11;
+      border: 0.5px solid #2a4a2a;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0,80,0,0.15), 0 0 0 1px #0a160a;
+    }
+
+    .calc-header {
+      background: #1a2a1a;
+      padding: 14px 18px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.5px solid #1e3a1e;
+    }
+
+    .calc-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #7fc97f;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .calc-brand i { font-size: 16px; }
+
+    .calc-mode-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      background: none;
+      border: 0.5px solid #3a5a3a;
+      border-radius: 4px;
+      color: #6a8a6a;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 10px;
+      padding: 3px 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-tab.active {
+      background: #2d4a2d;
+      border-color: #7fc97f;
+      color: #7fc97f;
+    }
+
+    .mode-tab:hover:not(.active) {
+      background: #1e3a1e;
+      color: #a8d0a8;
+    }
+
+    .calc-display {
+      background: #0f1e0f;
+      padding: 16px 18px 12px;
+      min-height: 90px;
+      border-bottom: 0.5px solid #1a2a1a;
+    }
+
+    .display-label {
+      font-size: 10px;
+      color: #4a7a4a;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      min-height: 14px;
+    }
+
+    .display-expr {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: #5a9a5a;
+      min-height: 18px;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .display-main {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 32px;
+      font-weight: 500;
+      color: #a8f0a8;
+      text-align: right;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .display-sub {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: #3a6a3a;
+      text-align: right;
+      margin-top: 4px;
+      min-height: 16px;
+    }
+
+    .calc-tape {
+      background: #0a160a;
+      border-bottom: 0.5px solid #1e3a1e;
+      padding: 6px 18px;
+      max-height: 60px;
+      overflow-y: auto;
+    }
+
+    .calc-tape::-webkit-scrollbar { width: 3px; }
+    .calc-tape::-webkit-scrollbar-track { background: transparent; }
+    .calc-tape::-webkit-scrollbar-thumb { background: #2a4a2a; border-radius: 2px; }
+
+    .tape-entry {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: #3a5a3a;
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    .tape-entry.result { color: #5a8a5a; }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #111e11;
+    }
+
+    .btn {
+      background: none;
+      border: none;
+      border-right: 0.5px solid #1e3a1e;
+      border-bottom: 0.5px solid #1e3a1e;
+      color: #c8e8c8;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 15px;
+      font-weight: 400;
+      padding: 0;
+      height: 58px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.08s, transform 0.06s;
+      flex-direction: column;
+      gap: 2px;
+      user-select: none;
+    }
+
+    .btn:hover { background: #1e3a1e; }
+    .btn:active { background: #2a4a2a; transform: scale(0.96); }
+
+    .btn .btn-label {
+      font-size: 10px;
+      color: #4a7a4a;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .btn.op { color: #7fc97f; font-size: 18px; }
+    .btn.special { color: #a8d0a8; font-size: 12px; font-weight: 500; }
+    .btn.clear { color: #e07070; }
+
+    .btn.equals {
+      background: #1e4a1e;
+      color: #a8f0a8;
+      font-size: 20px;
+    }
+
+    .btn.equals:hover { background: #2a5a2a; }
+
+    .btn i { font-size: 18px; }
+
+    .calc-footer {
+      background: #0a160a;
+      border-top: 0.5px solid #1e3a1e;
+      padding: 8px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .memory-row { display: flex; gap: 12px; }
+
+    .mem-btn {
+      background: none;
+      border: none;
+      color: #4a7a4a;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 3px;
+      transition: color 0.1s;
+    }
+
+    .mem-btn:hover { color: #7fc97f; background: #1e3a1e; }
+
+    .mem-indicator {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: #3a5a3a;
+    }
+
+    .mode-panel {
+      display: none;
+      background: #0f1e0f;
+      padding: 14px 18px;
+      border-top: 0.5px solid #1e3a1e;
+    }
+
+    .mode-panel.visible { display: block; }
+
+    .mode-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mode-row:last-child { margin-bottom: 0; }
+
+    .mode-row label {
+      font-size: 11px;
+      color: #4a7a4a;
+      width: 82px;
+      font-family: 'IBM Plex Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .mode-row input {
+      flex: 1;
+      background: #0a160a;
+      border: 0.5px solid #2a4a2a;
+      border-radius: 4px;
+      color: #a8f0a8;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 5px 8px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .mode-row input:focus { border-color: #5a9a5a; }
+
+    .mode-row input::placeholder { color: #2a4a2a; }
+
+    .mode-row .mode-result {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: #7fc97f;
+      text-align: right;
+      min-width: 90px;
+    }
+
+    .mode-divider {
+      border: none;
+      border-top: 0.5px solid #1e3a1e;
+      margin: 10px 0;
+    }
+
+    .page-footer {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10px;
+      color: #2a4a2a;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <div class="page-title">Accounting &amp; Commerce Calculator</div>
+
+  <div class="calc-wrap" role="application" aria-label="Ledger Calculator">
+    <div class="calc-header">
+      <div class="calc-brand">
+        <i class="ti ti-report-money" aria-hidden="true"></i>
+        <span>Ledger Calc</span>
+      </div>
+      <div class="calc-mode-tabs" role="tablist" aria-label="Calculator modes">
+        <button class="mode-tab active" onclick="switchMode('std')" id="tab-std" role="tab" aria-selected="true">Std</button>
+        <button class="mode-tab" onclick="switchMode('vat')" id="tab-vat" role="tab" aria-selected="false">VAT</button>
+        <button class="mode-tab" onclick="switchMode('margin')" id="tab-margin" role="tab" aria-selected="false">Margin</button>
+        <button class="mode-tab" onclick="switchMode('dep')" id="tab-dep" role="tab" aria-selected="false">Dep.</button>
+      </div>
+    </div>
+
+    <div class="calc-display" aria-live="polite" aria-atomic="true">
+      <div class="display-label" id="disp-label"></div>
+      <div class="display-expr" id="disp-expr"></div>
+      <div class="display-main" id="disp-main">0</div>
+      <div class="display-sub" id="disp-sub"></div>
+    </div>
+
+    <div class="calc-tape" id="tape" aria-label="Calculation tape" role="log"></div>
+
+    <div class="btn-grid" role="group" aria-label="Calculator buttons">
+      <button class="btn special" onclick="calcAction('percent')" aria-label="Percent"><i class="ti ti-percentage" aria-hidden="true"></i><span class="btn-label">%</span></button>
+      <button class="btn special" onclick="calcAction('ce')" aria-label="Clear entry"><span style="font-size:13px">CE</span></button>
+      <button class="btn clear" onclick="calcAction('c')" aria-label="Clear all"><i class="ti ti-x" aria-hidden="true"></i></button>
+      <button class="btn op" onclick="calcAction('backspace')" aria-label="Backspace"><i class="ti ti-backspace" aria-hidden="true"></i></button>
+
+      <button class="btn special" onclick="calcAction('inv')" aria-label="Inverse"><span style="font-size:11px">1/x</span></button>
+      <button class="btn special" onclick="calcAction('sq')" aria-label="Square"><span style="font-size:11px">x²</span></button>
+      <button class="btn special" onclick="calcAction('sqrt')" aria-label="Square root"><i class="ti ti-math-symbols" aria-hidden="true"></i></button>
+      <button class="btn op" onclick="calcAction('÷')" aria-label="Divide"><i class="ti ti-divide" aria-hidden="true"></i></button>
+
+      <button class="btn" onclick="calcAction('7')">7</button>
+      <button class="btn" onclick="calcAction('8')">8</button>
+      <button class="btn" onclick="calcAction('9')">9</button>
+      <button class="btn op" onclick="calcAction('×')" aria-label="Multiply"><i class="ti ti-multiplier-2x" aria-hidden="true" style="font-size:14px"></i></button>
+
+      <button class="btn" onclick="calcAction('4')">4</button>
+      <button class="btn" onclick="calcAction('5')">5</button>
+      <button class="btn" onclick="calcAction('6')">6</button>
+      <button class="btn op" onclick="calcAction('−')" aria-label="Subtract"><i class="ti ti-minus" aria-hidden="true"></i></button>
+
+      <button class="btn" onclick="calcAction('1')">1</button>
+      <button class="btn" onclick="calcAction('2')">2</button>
+      <button class="btn" onclick="calcAction('3')">3</button>
+      <button class="btn op" onclick="calcAction('+')" aria-label="Add"><i class="ti ti-plus" aria-hidden="true"></i></button>
+
+      <button class="btn special" onclick="calcAction('negate')" aria-label="Negate"><i class="ti ti-plus-minus" aria-hidden="true"></i></button>
+      <button class="btn" onclick="calcAction('0')">0</button>
+      <button class="btn" onclick="calcAction('.')">.</button>
+      <button class="btn equals" onclick="calcAction('=')" aria-label="Equals">=</button>
+    </div>
+
+    <div class="calc-footer">
+      <div class="memory-row" role="group" aria-label="Memory functions">
+        <button class="mem-btn" onclick="memAction('mc')" title="Memory Clear">MC</button>
+        <button class="mem-btn" onclick="memAction('mr')" title="Memory Recall">MR</button>
+        <button class="mem-btn" onclick="memAction('ms')" title="Memory Store">MS</button>
+        <button class="mem-btn" onclick="memAction('m+')" title="Memory Add">M+</button>
+        <button class="mem-btn" onclick="memAction('m-')" title="Memory Subtract">M−</button>
+      </div>
+      <div class="mem-indicator" id="mem-ind" aria-live="polite"></div>
+    </div>
+
+    <!-- VAT Panel -->
+    <div class="mode-panel" id="panel-vat" role="tabpanel" aria-labelledby="tab-vat">
+      <div class="mode-row">
+        <label for="vat-amount"><i class="ti ti-currency-dollar" aria-hidden="true"></i> Amount</label>
+        <input type="number" id="vat-amount" placeholder="0.00" oninput="calcVAT()">
+      </div>
+      <div class="mode-row">
+        <label for="vat-rate"><i class="ti ti-percentage" aria-hidden="true"></i> VAT Rate</label>
+        <input type="number" id="vat-rate" value="15" oninput="calcVAT()">
+      </div>
+      <hr class="mode-divider">
+      <div class="mode-row">
+        <label>Excl. VAT</label>
+        <span class="mode-result" id="vat-excl">—</span>
+      </div>
+      <div class="mode-row">
+        <label>VAT Amt</label>
+        <span class="mode-result" id="vat-amt">—</span>
+      </div>
+      <div class="mode-row">
+        <label>Incl. VAT</label>
+        <span class="mode-result" id="vat-incl">—</span>
+      </div>
+    </div>
+
+    <!-- Margin Panel -->
+    <div class="mode-panel" id="panel-margin" role="tabpanel" aria-labelledby="tab-margin">
+      <div class="mode-row">
+        <label for="mg-cost"><i class="ti ti-tag" aria-hidden="true"></i> Cost</label>
+        <input type="number" id="mg-cost" placeholder="0.00" oninput="calcMargin()">
+      </div>
+      <div class="mode-row">
+        <label for="mg-sell"><i class="ti ti-receipt" aria-hidden="true"></i> Sell Price</label>
+        <input type="number" id="mg-sell" placeholder="0.00" oninput="calcMargin()">
+      </div>
+      <hr class="mode-divider">
+      <div class="mode-row">
+        <label>Gross Profit</label>
+        <span class="mode-result" id="mg-profit">—</span>
+      </div>
+      <div class="mode-row">
+        <label>Margin %</label>
+        <span class="mode-result" id="mg-margin">—</span>
+      </div>
+      <div class="mode-row">
+        <label>Markup %</label>
+        <span class="mode-result" id="mg-markup">—</span>
+      </div>
+    </div>
+
+    <!-- Depreciation Panel -->
+    <div class="mode-panel" id="panel-dep" role="tabpanel" aria-labelledby="tab-dep">
+      <div class="mode-row">
+        <label for="dep-cost"><i class="ti ti-building-factory" aria-hidden="true"></i> Asset Cost</label>
+        <input type="number" id="dep-cost" placeholder="0.00" oninput="calcDep()">
+      </div>
+      <div class="mode-row">
+        <label for="dep-salvage"><i class="ti ti-coin" aria-hidden="true"></i> Salvage Val.</label>
+        <input type="number" id="dep-salvage" placeholder="0.00" oninput="calcDep()">
+      </div>
+      <div class="mode-row">
+        <label for="dep-life"><i class="ti ti-calendar" aria-hidden="true"></i> Useful Life</label>
+        <input type="number" id="dep-life" value="5" oninput="calcDep()">
+      </div>
+      <hr class="mode-divider">
+      <div class="mode-row">
+        <label>Annual Dep.</label>
+        <span class="mode-result" id="dep-annual">—</span>
+      </div>
+      <div class="mode-row">
+        <label>Dep. Rate %</label>
+        <span class="mode-result" id="dep-rate">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">Ledger Calc &mdash; Accounting &amp; Commerce</div>
+</div>
+
+<script>
+  let current = '0', prev = null, op = null, fresh = true, expr = '';
+  let mem = 0, hasMemory = false;
+
+  function fmt(n) {
+    if (isNaN(n) || !isFinite(n)) return 'Error';
+    let s = parseFloat(n.toFixed(10)).toString();
+    let [int, dec] = s.split('.');
+    int = int.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return dec ? int + '.' + dec : int;
+  }
+
+  function updateDisplay(label = '') {
+    document.getElementById('disp-main').textContent = fmt(parseFloat(current));
+    document.getElementById('disp-expr').textContent = expr;
+    document.getElementById('disp-label').textContent = label;
+    document.getElementById('disp-sub').textContent = hasMemory ? `M: ${fmt(mem)}` : '';
+  }
+
+  function addTape(text, isResult = false) {
+    const tape = document.getElementById('tape');
+    const div = document.createElement('div');
+    div.className = 'tape-entry' + (isResult ? ' result' : '');
+    div.textContent = text;
+    tape.appendChild(div);
+    tape.scrollTop = tape.scrollHeight;
+  }
+
+  function calcAction(v) {
+    if (v === 'c') { current = '0'; prev = null; op = null; fresh = true; expr = ''; updateDisplay(); return; }
+    if (v === 'ce') { current = '0'; fresh = true; updateDisplay(); return; }
+    if (v === 'backspace') { if (!fresh) { current = current.length > 1 ? current.slice(0,-1) : '0'; } updateDisplay(); return; }
+    if (v === 'negate') { current = String(-parseFloat(current)); updateDisplay(); return; }
+    if (v === 'percent') { current = String(parseFloat(current) / 100); updateDisplay(); return; }
+    if (v === 'inv') { current = String(1 / parseFloat(current)); updateDisplay(); return; }
+    if (v === 'sq') { let n = parseFloat(current); current = String(n * n); updateDisplay(); return; }
+    if (v === 'sqrt') { current = String(Math.sqrt(parseFloat(current))); updateDisplay(); return; }
+    if (['+','−','×','÷'].includes(v)) {
+      if (op && !fresh) doCalc();
+      prev = parseFloat(current); op = v; expr = fmt(prev) + ' ' + v; fresh = true; updateDisplay(); return;
+    }
+    if (v === '=') {
+      if (op && prev !== null) {
+        let a = prev, b = parseFloat(current);
+        let exprFull = fmt(a) + ' ' + op + ' ' + fmt(b);
+        doCalc();
+        addTape(exprFull + ' = ' + fmt(parseFloat(current)), true);
+        op = null; prev = null; expr = ''; fresh = true; updateDisplay();
+      }
+      return;
+    }
+    if (v === '.') {
+      if (fresh) { current = '0.'; fresh = false; }
+      else if (!current.includes('.')) current += '.';
+      updateDisplay(); return;
+    }
+    if (fresh) { current = v; fresh = false; }
+    else if (current === '0') { current = v; }
+    else { current += v; }
+    updateDisplay();
+  }
+
+  function doCalc() {
+    let a = prev, b = parseFloat(current), r;
+    if (op === '+') r = a + b;
+    else if (op === '−') r = a - b;
+    else if (op === '×') r = a * b;
+    else if (op === '÷') r = b !== 0 ? a / b : NaN;
+    current = String(r); fresh = true;
+  }
+
+  function memAction(v) {
+    let n = parseFloat(current);
+    if (v === 'mc') { mem = 0; hasMemory = false; }
+    else if (v === 'mr') { current = String(mem); fresh = true; }
+    else if (v === 'ms') { mem = n; hasMemory = true; }
+    else if (v === 'm+') { mem += n; hasMemory = true; }
+    else if (v === 'm-') { mem -= n; hasMemory = true; }
+    document.getElementById('mem-ind').textContent = hasMemory ? `M: ${fmt(mem)}` : '';
+    updateDisplay();
+  }
+
+  function switchMode(mode) {
+    ['std','vat','margin','dep'].forEach(m => {
+      const tab = document.getElementById('tab-' + m);
+      const panel = document.getElementById('panel-' + m);
+      if (tab) { tab.classList.remove('active'); tab.setAttribute('aria-selected','false'); }
+      if (panel) panel.classList.remove('visible');
+    });
+    const activeTab = document.getElementById('tab-' + mode);
+    const activePanel = document.getElementById('panel-' + mode);
+    if (activeTab) { activeTab.classList.add('active'); activeTab.setAttribute('aria-selected','true'); }
+    if (activePanel) activePanel.classList.add('visible');
+  }
+
+  function calcVAT() {
+    let amt = parseFloat(document.getElementById('vat-amount').value);
+    let rate = parseFloat(document.getElementById('vat-rate').value) / 100;
+    if (isNaN(amt) || isNaN(rate)) return;
+    let excl = amt / (1 + rate);
+    let vatAmt = amt - excl;
+    document.getElementById('vat-excl').textContent = excl.toFixed(2);
+    document.getElementById('vat-amt').textContent = vatAmt.toFixed(2);
+    document.getElementById('vat-incl').textContent = amt.toFixed(2);
+  }
+
+  function calcMargin() {
+    let cost = parseFloat(document.getElementById('mg-cost').value);
+    let sell = parseFloat(document.getElementById('mg-sell').value);
+    if (isNaN(cost) || isNaN(sell) || sell === 0) return;
+    let profit = sell - cost;
+    document.getElementById('mg-profit').textContent = profit.toFixed(2);
+    document.getElementById('mg-margin').textContent = ((profit / sell) * 100).toFixed(2) + '%';
+    document.getElementById('mg-markup').textContent = ((profit / cost) * 100).toFixed(2) + '%';
+  }
+
+  function calcDep() {
+    let cost = parseFloat(document.getElementById('dep-cost').value);
+    let salvage = parseFloat(document.getElementById('dep-salvage').value) || 0;
+    let life = parseFloat(document.getElementById('dep-life').value);
+    if (isNaN(cost) || isNaN(life) || life === 0) return;
+    let depAnnual = (cost - salvage) / life;
+    document.getElementById('dep-annual').textContent = depAnnual.toFixed(2);
+    document.getElementById('dep-rate').textContent = ((depAnnual / cost) * 100).toFixed(2) + '%';
+  }
+
+  document.addEventListener('keydown', e => {
+    const map = {'0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9','.':'.','Enter':'=','=':'=','Backspace':'backspace','Escape':'c','+':'+','-':'−','*':'×','/':'÷','%':'percent'};
+    if (map[e.key]) { e.preventDefault(); calcAction(map[e.key]); }
+  });
+
+  updateDisplay();
+</script>
+</body>
+</html>
